@@ -1,6 +1,6 @@
 ---
 title: "PR Reviewer Daemon"
-summary: "Autonomous AI code reviewer that runs on your machine — polls GitHub for PRs, gathers context from multiple sources, and posts inline review comments."
+summary: "Autonomous AI code reviewer that ran on my machine: polled GitHub for PRs, gathered context from multiple sources, and posted inline review comments."
 date: "Apr 07 2026"
 draft: false
 tags:
@@ -10,13 +10,15 @@ tags:
 - Code Review
 ---
 
+> Archived November 2026. I retired this project; the write-up stays as a record of what I built.
+
 I got tired of context-switching to review PRs. So I built a daemon that does it automatically.
 
 ## What it does
 
-Runs on my Mac as a background service. During business hours, it polls GitHub for open PRs, gathers context from five sources (codebase, work items, team chat, database schemas, git history), runs a multi-step AI review chain, and posts inline comments on the exact file and line.
+Ran on my Mac as a background service. During business hours, it polled GitHub for open PRs, gathered context from five sources (codebase, work items, team chat, database schemas, git history), ran a multi-step AI review chain, and posted inline comments on the exact file and line.
 
-Not a toy linter — it checks requirement coverage, security (OWASP), data integrity, and even triages existing Copilot suggestions.
+Not a toy linter — it checked requirement coverage, security (OWASP), data integrity, and even triaged existing Copilot suggestions.
 
 ## How it works
 
@@ -28,7 +30,7 @@ Not a toy linter — it checks requirement coverage, security (OWASP), data inte
 
 ## Graceful degradation
 
-If Teams tokens expire, it skips chat monitoring. If the database is down, it skips schema checks. If the AI rate-limits, it backs off and retries. Each piece is optional — the core GitHub → AI → comment loop always works.
+If Teams tokens expired, it skipped chat monitoring. If the database was down, it skipped schema checks. If the AI rate-limited, it backed off and retried. Each piece was optional — the core GitHub → AI → comment loop always worked.
 
 ## Stack
 
