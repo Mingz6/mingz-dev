@@ -1,6 +1,6 @@
 ---
 title: "Neuro-Ming"
-summary: "AI VTuber assistant — personality, memory, text-to-speech. Chat with Ming's AI twin on mingz.dev."
+summary: "An AI VTuber assistant I built, with personality, memory and text-to-speech. Chat with it on mingz.dev."
 date: "Feb 15 2026"
 draft: false
 tags:

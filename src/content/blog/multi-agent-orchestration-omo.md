@@ -1,6 +1,6 @@
 ---
 title: "What I copied from a 48k-star multi-agent orchestration framework"
-summary: "Oh My OpenAgent runs 11 specialised agents on top of a Claude Code fork. You can't use most of it inside VS Code Copilot — but four patterns translated cleanly, and one of them changed how I run multi-step tasks."
+summary: "Oh My OpenAgent runs 11 specialised agents on top of OpenCode, an open-source coding agent. You can't use most of it inside VS Code Copilot — but four patterns translated cleanly, and one of them changed how I run multi-step tasks."
 date: "Apr 5 2026"
 tags:
 - AI
@@ -10,7 +10,7 @@ tags:
 draft: false
 ---
 
-[Oh My OpenAgent](https://github.com/code-yeongyu/oh-my-openagent) (OmO) is a multi-model orchestration plugin for OpenCode — a Claude Code fork. 48.3k stars, ~214k lines of TypeScript, and a level of architectural ambition that makes Copilot look like a hand-rolled bash script.
+[Oh My OpenAgent](https://github.com/code-yeongyu/oh-my-openagent) (OmO) is a multi-model orchestration plugin for OpenCode, an open-source AI coding agent. 48.3k stars, ~214k lines of TypeScript, and a level of architectural ambition that makes Copilot look like a hand-rolled bash script.
 
 Its central idea: a single AI agent is replaced by a team of 11 specialists, each with a fixed role and a preferred model. A main orchestrator (Sisyphus) classifies user intent, delegates to specialists, and enforces completion. Tasks route by *category* — research vs. implementation vs. fix vs. plan — not by model name.
 
@@ -98,7 +98,7 @@ That sits in my delegate skill now, as a self-check before writing task files. C
 A few patterns are smart but didn't make sense to port:
 
 - **3-layer architecture** (Plan → Orchestrate → Execute, with strict separation). Beautiful in theory but Copilot doesn't have a persistent agent runtime to enforce the boundaries. Without enforcement, it's just advice the model ignores.
-- **Multi-model fallback chains** (try Claude Opus → Kimi → GPT → GLM if one fails). Platform limitation — VS Code Copilot doesn't expose model selection APIs.
+- **Multi-model fallback chains** (if one model fails, try the next of four in order). Platform limitation — VS Code Copilot doesn't expose model selection APIs.
 - **Comment Checker hook** (scans written code for AI-slop comments). The behaviour is already covered by my self-explanatory-code instructions, and there's no Copilot hook to enforce it post-edit anyway.
 
 ## What Copilot does better

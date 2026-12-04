@@ -17,7 +17,7 @@ A Model Context Protocol (MCP) server that connects AI coding assistants (like G
 - Reads chats, channels, and messages from Teams
 - Searches message history by keyword
 - Lets AI agents pull conversation context without you copy-pasting
-- Works with any MCP-compatible client (VS Code, Claude Desktop, etc.)
+- Works with any MCP-compatible client, such as GitHub Copilot in VS Code
 
 ## How it works
 

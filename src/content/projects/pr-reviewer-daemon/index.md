@@ -1,6 +1,6 @@
 ---
 title: "PR Reviewer Daemon"
-summary: "Autonomous AI code reviewer that ran on my machine: polled GitHub for PRs, gathered context from multiple sources, and posted inline review comments."
+summary: "A code review daemon I built and ran on my machine: it polled GitHub for PRs, gathered context from multiple sources, ran an AI review chain, and posted inline review comments."
 date: "Apr 07 2026"
 draft: false
 tags:
@@ -12,7 +12,7 @@ tags:
 
 > Archived November 2026. I retired this project; the write-up stays as a record of what I built.
 
-I got tired of context-switching to review PRs. So I built a daemon that does it automatically.
+I got tired of context-switching to review PRs. So I built a daemon to take the first pass: gather the context, check the diff, and leave inline comments on the lines that needed a closer look.
 
 ## What it does
 

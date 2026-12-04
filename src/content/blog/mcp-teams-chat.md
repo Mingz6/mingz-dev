@@ -14,7 +14,7 @@ I got tired of copy-pasting Teams messages into Copilot for context. So I built 
 
 ## What's MCP?
 
-Model Context Protocol is an open standard (from Anthropic) that lets AI assistants call external tools. Instead of the AI guessing about your codebase or chat history, it can directly query real data sources.
+Model Context Protocol is an open standard that lets AI assistants call external tools. Instead of the AI guessing about your codebase or chat history, it can directly query real data sources.
 
 ## The architecture
 
