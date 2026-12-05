@@ -72,6 +72,18 @@ function build(dir, { npmBuild = false, tz } = {}) {
   return { code: r.status, out: `${r.stdout}\n${r.stderr}` }
 }
 
+// Node re-reads TZ when it changes, so this is how a visitor's browser in that zone formats.
+function inTimeZone(tz, fn) {
+  const saved = process.env.TZ
+  process.env.TZ = tz
+  try {
+    return fn()
+  } finally {
+    if (saved === undefined) delete process.env.TZ
+    else process.env.TZ = saved
+  }
+}
+
 // The day printed under the title of a built article page.
 const articleDay = (html) => html.match(/#calendar"><\/use>\s*<\/svg>\s*([A-Z][a-z]{2} \d{2}, \d{4})/)?.[1]
 
@@ -164,10 +176,7 @@ describe("content that builds", { concurrency: true }, () => {
     const { formatDate } = await import(join(root, "src/lib/utils.ts"))
     for (const c of ["blog", "projects"]) {
       const shipped = [...readFileSync(join(dist, c, "index.html"), "utf8").matchAll(/date&quot;:\[3,&quot;([^&]+)&quot;\]/g)].map((m) => m[1])
-      const tz = process.env.TZ
-      process.env.TZ = "America/Vancouver"
-      const seen = shipped.map((iso) => formatDate(new Date(iso))).sort()
-      tz === undefined ? delete process.env.TZ : (process.env.TZ = tz)
+      const seen = inTimeZone("America/Vancouver", () => shipped.map((iso) => formatDate(new Date(iso))).sort())
       const pages = readdirSync(join(dist, c)).filter((s) => existsSync(join(dist, c, s, "index.html")))
       const days = pages.map((s) => articleDay(readFileSync(join(dist, c, s, "index.html"), "utf8"))).sort()
       assert.ok(shipped.length > 0, `no dates in /${c}/ list`)
