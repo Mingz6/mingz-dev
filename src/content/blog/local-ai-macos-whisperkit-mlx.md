@@ -62,7 +62,7 @@ Key gotchas:
 
 ## Why not just use Ollama?
 
-Ollama works great for CLI use. But if you're building a native macOS app (like I am with [MeetMate](/projects/meetmate)), embedding mlx-swift gives you:
+Ollama works great for CLI use. But if you're building a native macOS app (like I am with [MeetMate](https://github.com/Mingz6/MeetMate)), embedding mlx-swift gives you:
 - No external process to manage
 - Direct Metal GPU access (faster cold start)
 - Smaller binary — ship just the model weights, not an entire server
@@ -100,4 +100,4 @@ No network calls. Works on a plane. Audio never leaves my machine.
 - [WhisperKit](https://github.com/argmaxinc/WhisperKit)
 - [MLX Swift](https://github.com/ml-explore/mlx-swift)
 - [mlx-swift-examples](https://github.com/ml-explore/mlx-swift-examples) — reference implementations
-- [MeetMate](/projects/meetmate) — my macOS app that ties this together
+- [MeetMate](https://github.com/Mingz6/MeetMate) — my macOS app that ties this together
