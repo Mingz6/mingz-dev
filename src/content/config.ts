@@ -29,7 +29,8 @@ const projects = defineCollection({
 // invalid XML, and feed readers then drop the whole feed.
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/
-function noControlCharacters<C extends { schema: z.ZodTypeAny }>(collection: C): C {
+function noControlCharacters<C extends { schema?: unknown }>(collection: C): C {
+  if (!(collection.schema instanceof z.ZodType)) throw new Error("noControlCharacters needs a collection with a zod schema")
   return {
     ...collection,
     schema: collection.schema.superRefine((data, ctx) => {
