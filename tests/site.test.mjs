@@ -13,11 +13,22 @@ const astro = path.join(root, "node_modules", ".bin", "astro")
 const fixtures = path.join(root, ".fixtures")
 const COPY = ["src", "public", "astro.config.mjs", "tailwind.config.mjs", "tsconfig.json", "package.json"]
 
-after(() => fs.rmSync(fixtures, { recursive: true, force: true }))
+// tests/edge-inputs.test.mjs builds its own copies under .fixtures/ in a parallel test process.
+// Removing the whole folder here deleted them mid-copy, so remove only what this file made.
+const made = new Set()
+after(() => {
+  for (const dir of made) fs.rmSync(dir, { recursive: true, force: true })
+  try {
+    fs.rmdirSync(fixtures)
+  } catch {
+    // not empty: another test file still has copies there
+  }
+})
 
 // Copy the site, apply `change(dir)`, build it in UTC like CI does.
 function buildFixture(name, change = () => {}) {
   const dir = path.join(fixtures, name)
+  made.add(dir)
   fs.rmSync(dir, { recursive: true, force: true })
   fs.mkdirSync(dir, { recursive: true })
   for (const f of COPY) fs.cpSync(path.join(root, f), path.join(dir, f), { recursive: true })

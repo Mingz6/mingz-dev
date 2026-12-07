@@ -68,7 +68,13 @@ const builds = {
 }
 
 after(() => {
-  if (!process.env.KEEP_FIXTURES) fs.rmSync(FX, { recursive: true, force: true })
+  if (process.env.KEEP_FIXTURES) return
+  fs.rmSync(FX, { recursive: true, force: true })
+  try {
+    fs.rmdirSync(path.dirname(FX))
+  } catch {
+    // not empty: tests/site.test.mjs still has copies there
+  }
 })
 
 test("a quoted Windows path in a title stops the build instead of breaking rss.xml", async () => {
