@@ -32,6 +32,7 @@ public/js/             # Vanilla JS progressive enhancement
 npm install
 npm run dev          # localhost:4321
 npm run build        # production build to ./dist/
+npm test             # build tests: RSS and page links, dates, drafts, frontmatter
 ```
 
 ## Based on

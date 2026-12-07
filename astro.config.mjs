@@ -10,7 +10,8 @@ export default defineConfig({
   site: "https://mingz.dev",
   integrations: [
     mdx(),
-    sitemap(),
+    // The resume under /resume/ is unlisted (its page sets noindex), so it stays out of the sitemap.
+    sitemap({ filter: page => !new URL(page).pathname.startsWith("/resume/") }),
     solidJs(),
     tailwind({ applyBaseStyles: false }),
   ],

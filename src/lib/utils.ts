@@ -5,11 +5,14 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
+// Content dates are calendar days at UTC midnight (src/content/config.ts). The /blog, /projects
+// and /search lists render in the browser, so without a fixed zone a reader west of UTC saw the day before.
 export function formatDate(date: Date) {
   return Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "2-digit",
-    year: "numeric"
+    year: "numeric",
+    timeZone: "UTC"
   }).format(date)
 }
 

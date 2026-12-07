@@ -1,0 +1,25 @@
+---
+type Props = {
+  date: string
+  text: string
+  tags: string[]
+}
+
+const { date, text, tags } = Astro.props
+---
+
+<div class="flex gap-4 items-start">
+  <div class="shrink-0 text-xs opacity-50 pt-1 w-20 tabular-nums">
+    {new Date(date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+  </div>
+  <div class="flex-1">
+    <p class="text-sm">{text}</p>
+    <div class="flex gap-1 mt-1">
+      {tags.map(tag => (
+        <span class="text-xs px-2 py-0.5 rounded-full bg-accent-1/10 dark:bg-accent-2/20 text-accent-1 dark:text-accent-2">
+          {tag}
+        </span>
+      ))}
+    </div>
+  </div>
+</div>

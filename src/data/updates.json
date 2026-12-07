@@ -147,7 +147,7 @@
   },
   {
     "date": "2026-03-15",
-    "text": "Set up GPON ONT bypass at Selma property — WAS-110 XGS-PON stick replacing the Telus ONT. 10G symmetric on UniFi.",
+    "text": "Set up GPON ONT bypass — WAS-110 XGS-PON stick replacing the Telus ONT. 10G symmetric on UniFi.",
     "tags": [
       "networking",
       "ubiquiti"
