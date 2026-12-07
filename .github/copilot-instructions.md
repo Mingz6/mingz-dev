@@ -16,7 +16,7 @@ Personal portfolio + blog at [mingz.dev](https://mingz.dev). Static site with so
 npm install
 npm run dev       # http://localhost:4321
 npm run build     # runs astro check + builds to ./dist/
-npm run lint      # eslint
+npm test          # build, then the build-output tests in tests/
 ```
 
 ## Structure
