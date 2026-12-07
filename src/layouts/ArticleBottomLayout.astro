@@ -14,7 +14,10 @@ const entries = await getCollection(collection)
 
 // Astro takes a frontmatter slug as given: slug "" gets no page (only a warning) and
 // "../x" writes the page outside dist/, while the sitemap and RSS still list both.
-const badSlug = entries.find(x => x.slug.split("/").some(part => part === "" || part === "." || part === ".."))
+// A draft gets no page at all, and one trailing slash builds the same page, so neither is an error.
+const badSlug = entries
+  .filter(x => !x.data.draft)
+  .find(x => x.slug.replace(/\/$/, "").split("/").some(part => part === "" || part === "." || part === ".."))
 if (badSlug) {
   throw new Error(`${collection}/${badSlug.id}: slug "${badSlug.slug}" has an empty, "." or ".." part. Use one like "my-post".`)
 }
