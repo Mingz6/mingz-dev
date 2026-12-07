@@ -18,7 +18,9 @@ const FM = 'summary: "A try."\ndate: "Dec 07 2026"\ntags: ["try"]'
 function copySite(name) {
   const dir = path.join(FX, name)
   fs.rmSync(dir, { recursive: true, force: true })
-  fs.cpSync(ROOT, dir, { recursive: true, filter: (src) => !SKIP.has(path.relative(ROOT, src).split(path.sep)[0]) })
+  for (const name of fs.readdirSync(ROOT)) {
+    if (!SKIP.has(name)) fs.cpSync(path.join(ROOT, name), path.join(dir, name), { recursive: true })
+  }
   // Astro resolves its own files through this link; a copy outside the repo breaks that.
   fs.symlinkSync(path.relative(dir, path.join(ROOT, "node_modules")), path.join(dir, "node_modules"))
   return dir
