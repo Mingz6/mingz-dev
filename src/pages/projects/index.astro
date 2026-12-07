@@ -39,7 +39,7 @@ const estimated_initial_size =
         client:idle
         entry_name={"projects"}
         tags={tags}
-        data={projects}
+        data={projects.map(({ slug, collection, data }) => ({ slug, collection, data }))}
       />
     </div>
   </BottomLayout>
