@@ -22,9 +22,7 @@ export async function GET(context: Context) {
       title: item.data.title,
       description: item.data.summary,
       pubDate: item.data.date,
-      link: item.collection === "blog"
-        ? `/blog/${item.slug}/`
-        : `/projects/${item.slug}/`,
+      link: `/${item.collection}/${item.slug}/`,
     })),
   })
 }
