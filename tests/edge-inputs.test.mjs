@@ -65,6 +65,14 @@ const builds = {
       if (name !== "worker-center") fs.rmSync(path.join(projects, name), { recursive: true })
     }
   }),
+  // Slugs that built before the slug check existed and must keep building.
+  heldSlugs: site("held-slugs", (dir) => {
+    post(dir, "zz-draft-empty.md", `title: "Draft with no slug"\n${FM}\ndraft: true\nslug: ""`)
+    post(dir, "zz-trailing.md", `title: "Trailing slash"\n${FM}\nslug: "zz-trailing/"`)
+  }),
+  // U+FFFE is no control character in Unicode's table, but XML 1.0 has no place for it either.
+  nonCharacter: site("non-character", (dir) =>
+    post(dir, "zz-nonchar.md", `title: "Byte order \\uFFFE mark"\n${FM}`)),
 }
 
 after(() => {
@@ -88,6 +96,26 @@ test("a quoted Windows path in a title stops the build instead of breaking rss.x
   assert.notEqual(code, 0, "build passed with a backspace in a title")
   assert.match(out, /zz-windows-path/)
   assert.match(out, /control character/)
+  assert.match(out, /\btitle has a control character/, "the message names the field")
+})
+
+test("U+FFFE in a title stops the build: XML 1.0 has no such character either", async () => {
+  const { code, out, dir } = await builds.nonCharacter
+  if (code === 0) {
+    const rss = fs.readFileSync(path.join(dir, "dist/rss.xml"), "utf8")
+    assert.doesNotMatch(rss, /[\uFFFE\uFFFF]/, "rss.xml carries U+FFFE")
+  }
+  assert.notEqual(code, 0, "build passed with U+FFFE in a title")
+  assert.match(out, /zz-nonchar/)
+})
+
+test("a draft with an empty slug and a slug with a trailing slash still build", async () => {
+  // A draft gets no page, RSS item or sitemap entry, so its slug can do no harm.
+  // "zz-trailing/" builds the same page as "zz-trailing".
+  const { code, out, dir } = await builds.heldSlugs
+  assert.equal(code, 0, out.slice(-2000))
+  assert.ok(fs.existsSync(path.join(dir, "dist/blog/zz-trailing/index.html")), "the trailing-slash post has no page")
+  assert.doesNotMatch(fs.readFileSync(path.join(dir, "dist/rss.xml"), "utf8"), /Draft with no slug/)
 })
 
 test("list pages don't ship every post body", async () => {
