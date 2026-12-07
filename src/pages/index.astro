@@ -29,6 +29,7 @@ for (const update of updates) {
 const sortedUpdates = updates
   .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
 const recentUpdates = sortedUpdates.slice(0, 5)
+const olderUpdates = sortedUpdates.slice(5)
 ---
 
 <PageLayout title="Home" description={SITE.DESCRIPTION}>
@@ -159,6 +160,17 @@ const recentUpdates = sortedUpdates.slice(0, 5)
           <div class="space-y-3">
             {recentUpdates.map(update => <BuildLogEntry {...update} />)}
           </div>
+          {olderUpdates.length > 0 && (
+            <details class="group">
+              <summary class="w-fit cursor-pointer text-sm opacity-75 hover:opacity-100 blend">
+                <span class="group-open:hidden">Show {olderUpdates.length} older entries</span>
+                <span class="hidden group-open:inline">Hide older entries</span>
+              </summary>
+              <div class="space-y-3 mt-3">
+                {olderUpdates.map(update => <BuildLogEntry {...update} />)}
+              </div>
+            </details>
+          )}
         </div>
       </section>
 

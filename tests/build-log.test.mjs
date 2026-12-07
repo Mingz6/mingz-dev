@@ -1,7 +1,6 @@
 // Checks the built home page. `npm test` builds first, then runs this.
 // The GitHub profile README links to https://mingz.dev/#log as the "Full log",
-// so the home page needs a #log anchor on the build log. The log shows the 5
-// newest entries; older ones stay off the page until the owner picks their wording.
+// so the home page needs a #log anchor and every build-log entry on it.
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
@@ -27,9 +26,21 @@ test("the build log has a #log anchor", () => {
   logSection()
 })
 
-test("the 5 newest entries are under #log, newest first", () => {
+test("every build-log entry is under #log", () => {
   const section = logSection()
-  const at = updates.slice(0, 5).map(u => section.indexOf(u.text))
-  assert.ok(at.every(i => i !== -1), `newest entries missing from #log: ${updates.slice(0, 5).filter((u, i) => at[i] === -1).map(u => u.date)}`)
-  assert.deepEqual([...at].sort((a, b) => a - b), at, "the 5 newest are not in date order, newest first")
+  const missing = updates.filter(u => !section.includes(u.text)).map(u => u.date)
+  assert.deepEqual(missing, [], `${missing.length} of ${updates.length} entries are not on the page`)
+})
+
+test("the 5 newest show without a click, the rest sit in <details>", () => {
+  const section = logSection()
+  const fold = section.indexOf("<details")
+  assert.notEqual(fold, -1, "no <details> for older entries")
+  for (const u of updates.slice(0, 5)) {
+    const at = section.indexOf(u.text)
+    assert.ok(at !== -1 && at < fold, `newest entry ${u.date} is not above the fold`)
+  }
+  for (const u of updates.slice(5)) {
+    assert.ok(section.indexOf(u.text) > fold, `older entry ${u.date} is not inside <details>`)
+  }
 })
