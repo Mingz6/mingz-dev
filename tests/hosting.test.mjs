@@ -1,14 +1,19 @@
 // What Azure Static Web Apps answers for a URL, given staticwebapp.config.json and the built dist/.
 // Run: npm run build && node --test tests/hosting.test.mjs (it builds dist/ itself when it is missing).
 //
-// serve() follows the order in the Static Web Apps docs
-// (learn.microsoft.com/azure/static-web-apps/configuration#fallback-routes):
-//   1. a deployed file at the path, path.html or path/index.html: 200
+// serve() models this order (learn.microsoft.com/azure/static-web-apps/configuration):
+//   1. a deployed file at the path, path/index.html or path.html: 200
 //   2. else, with a navigationFallback whose exclude doesn't match the path: 200, the rewrite page
 //   3. else: 404, with the responseOverrides["404"] page as the body
-// Checked against mingz.dev on 2026-12-07: /about, /about/, /resume and /blog/<post> (no slash) come from real
-// files; /blog/nope/ and /images/nope.png came back 200 with the 404 page (step 2); /_astro/nope.js, which the
-// fallback excludes, came back 404 with the same page (step 3).
+// What each step rests on:
+//   - path and path/index.html: the "Trailing slash" section's default table (no trailingSlash set) serves
+//     /about and /about/ from /about/index.html; the "Routes" section calls index.html the default file.
+//   - path.html: not in the docs for the default mode (only the "never" and "auto" tables map /privacy to
+//     privacy.html). It rests on a live probe of mingz.dev on 2026-12-07: /resume came back with
+//     resume.html's 7,771 bytes, not the 404 page's 21,928. Check it with curl after a deploy.
+//   - steps 2 and 3: the "Fallback routes" section (the fallback serves only requests that match no deployed
+//     file) and "Response overrides". The same probe saw /blog/nope/ and /images/nope.png come back 200 with
+//     the 404 page (step 2), and /_astro/nope.js, which the fallback excluded, come back 404 with it (step 3).
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
@@ -55,8 +60,8 @@ function serve(urlPath) {
   return { status: 404, page: config.responseOverrides?.["404"]?.rewrite }
 }
 
-// No page behind any of these. /projects/agent-harness-patterns/ is where rss.xml sends readers of that
-// blog post today (src/pages/rss.xml.ts:25 builds /projects/ links for blog items).
+// No page behind any of these. /projects/agent-harness-patterns/ is where rss.xml sent readers of that
+// blog post until rss.xml.ts built links from the collection; feed readers still hold that old link.
 const MISSING = ["/blog/no-such-post/", "/projects/agent-harness-patterns/", "/images/no-such.png", "/no-such-page", "/_astro/no-such.js"]
 
 test("a URL with no page behind it answers 404, not 200", () => {
