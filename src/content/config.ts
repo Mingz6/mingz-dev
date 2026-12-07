@@ -51,9 +51,10 @@ const projects = defineCollection({
 
 // In a double-quoted YAML string a backslash starts an escape, so "C:\build" parses to
 // "C:" + backspace + "uild" with no error. A control character like that makes rss.xml
-// invalid XML, and feed readers then drop the whole feed.
+// invalid XML, and feed readers then drop the whole feed. U+FFFE and U+FFFF are not control
+// characters, but XML 1.0 has no place for them either.
 // eslint-disable-next-line no-control-regex
-const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/
+const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\uFFFE\uFFFF]/
 function noControlCharacters<C extends { schema?: unknown }>(collection: C): C {
   if (!(collection.schema instanceof z.ZodType)) throw new Error("noControlCharacters needs a collection with a zod schema")
   return {
@@ -64,10 +65,12 @@ function noControlCharacters<C extends { schema?: unknown }>(collection: C): C {
           const found = typeof text === "string" ? text.match(CONTROL) : null
           if (!found) continue
           const code = found[0].charCodeAt(0).toString(16).toUpperCase().padStart(4, "0")
+          // Astro prints the message without the path, so the field's name goes in the text.
+          const field = Array.isArray(value) ? `${key}[${i}]` : key
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: Array.isArray(value) ? [key, i] : [key],
-            message: `has a control character (U+${code}). In double quotes a backslash starts an escape: write \\\\ or use single quotes.`,
+            message: `${field} has a control character (U+${code}). In double quotes a backslash starts an escape: write \\\\ or use single quotes.`,
           })
         }
       }
