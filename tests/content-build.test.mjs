@@ -48,12 +48,14 @@ const temps = []
 after(() => temps.forEach((d) => rmSync(d, { recursive: true, force: true })))
 
 // A copy of the repo (no dist, no git) with node_modules cloned, so the build resolves normally.
+// .fixtures/ is where tests/site.test.mjs builds its own copies, in a parallel test process:
+// copying it would drag in half-built sites and can hit a file that is being deleted.
 function fixture(name, files) {
   const dir = mkdtempSync(join(tmpdir(), `mingz-dev-${name}-`))
   temps.push(dir)
   cpSync(root, dir, {
     recursive: true,
-    filter: (src) => !/^(node_modules|dist|\.astro|\.git)(\/|$)/.test(relative(root, src)),
+    filter: (src) => !/^(node_modules|dist|\.astro|\.git|\.fixtures)(\/|$)/.test(relative(root, src)),
   })
   // Vite refuses a symlinked node_modules; an APFS clone (cp -c) is instant on a Mac.
   const cp = process.platform === "darwin" ? ["-cR"] : ["-R"]
