@@ -8,7 +8,7 @@ Personal portfolio and blog at [mingz.dev](https://mingz.dev).
 - **Styling:** Tailwind CSS 3
 - **Interactive islands:** SolidJS (search, chat widget, project demos)
 - **Hosting:** Azure Static Web Apps
-- **CI/CD:** GitHub Actions (auto-deploy on push to main)
+- **CI/CD:** GitHub Actions (auto-deploy on push to main; `npm test` on every pull request)
 
 ## Structure
 
