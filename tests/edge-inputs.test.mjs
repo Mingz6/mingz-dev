@@ -1,4 +1,4 @@
-// Content inputs nobody had tried on this site (challenge run R246, 2026-12-07).
+// Content inputs nobody had tried on this site (challenge runs R246, 2026-12-07, and R281, 2026-12-09).
 // Each build runs on a copy of the site in .fixtures/edge-inputs/<name>/ with one input added,
 // in UTC like the deploy. The copies are removed afterwards (KEEP_FIXTURES=1 keeps them).
 //
@@ -73,6 +73,24 @@ const builds = {
   // U+FFFE is no control character in Unicode's table, but XML 1.0 has no place for it either.
   nonCharacter: site("non-character", (dir) =>
     post(dir, "zz-nonchar.md", `title: "Byte order \\uFFFE mark"\n${FM}`)),
+  // Hugo and Jekyll write dates like this. YAML reads a moment, and in UTC that moment is Apr 1.
+  timestampDate: site("timestamp-date", (dir) =>
+    post(dir, "zz-timestamp.md", 'title: "Timestamp"\nsummary: "A try."\ndate: 2026-03-31T23:30:00-08:00\ntags: ["try"]')),
+  // Date.UTC reads years 0 to 99 as 1900 to 1999.
+  yearUnder100: site("year-0099", (dir) =>
+    post(dir, "zz-year.md", 'title: "Year"\nsummary: "A try."\ndate: "Jan 01 0099"\ntags: ["try"]')),
+  emptyTag: site("empty-tag", (dir) =>
+    post(dir, "zz-tag.md", 'title: "Tag"\nsummary: "A try."\ndate: "Dec 07 2026"\ntags: ["", "try"]')),
+  // Astro stops on two equal slugs, but these pairs differ and still land on one page.
+  slashTwin: site("slash-twin", (dir) => {
+    post(dir, "zz-twin.md", `title: "Twin one"\n${FM}`)
+    post(dir, "zz-twin-slash.md", `title: "Twin two"\n${FM}\nslug: "zz-twin/"`)
+  }),
+  caseTwin: site("case-twin", (dir) => {
+    post(dir, "zz-twin.md", `title: "Twin one"\n${FM}`)
+    post(dir, "zz-twin-upper.md", `title: "Twin two"\n${FM}\nslug: "ZZ-Twin"`)
+  }),
+  hashSlug: site("hash-slug", (dir) => post(dir, "zz-csharp.md", `title: "C# tips"\n${FM}\nslug: "c#-tips"`)),
 }
 
 after(() => {
@@ -145,6 +163,49 @@ test("an only entry doesn't link to itself as prev and next", async () => {
   assert.equal(code, 0, out.slice(-2000))
   const html = fs.readFileSync(path.join(dir, "dist/projects/worker-center/index.html"), "utf8")
   assert.equal(html.match(/href="\/projects\/worker-center"/g)?.length ?? 0, 0)
+})
+
+const shownDay = (dir, page) =>
+  fs.readFileSync(path.join(dir, "dist", page), "utf8").match(/#calendar"><\/use>\s*<\/svg>\s*([A-Z][a-z]{2} \d{2}, \d{4})/)?.[1]
+
+test("a date with a time of day stops the build instead of showing the next day", async () => {
+  const { code, out, dir } = await builds.timestampDate
+  if (code === 0) assert.notEqual(shownDay(dir, "blog/zz-timestamp/index.html"), "Apr 01, 2026", "a Mar 31 evening post shows as Apr 01")
+  assert.notEqual(code, 0, "build passed with a timestamp date")
+  assert.match(out, /zz-timestamp/)
+})
+
+test('"Jan 01 0099" stops the build instead of showing Jan 01, 1999', async () => {
+  const { code, out, dir } = await builds.yearUnder100
+  if (code === 0) assert.notEqual(shownDay(dir, "blog/zz-year/index.html"), "Jan 01, 1999", "the year moved to 1999")
+  assert.notEqual(code, 0, "build passed with year 0099")
+  assert.match(out, /zz-year/)
+})
+
+test("an empty tag stops the build instead of showing a blank filter button on /blog", async () => {
+  const { code, out } = await builds.emptyTag
+  assert.notEqual(code, 0, "build passed with tags: [\"\"]")
+  assert.match(out, /zz-tag/)
+})
+
+test('slugs that differ only by a trailing slash or by case stop the build instead of one page overwriting the other', async () => {
+  for (const [name, second] of [["slashTwin", "zz-twin-slash"], ["caseTwin", "zz-twin-upper"]]) {
+    const { code, out, dir } = await builds[name]
+    if (code === 0) {
+      const h1 = fs.readFileSync(path.join(dir, "dist/blog/zz-twin/index.html"), "utf8").match(/<h1[^>]*>([^<]*)/)?.[1].trim()
+      assert.fail(`${name}: build passed; /blog/zz-twin/ shows "${h1}" while rss.xml lists both posts`)
+    }
+    assert.match(out, /zz-twin\.md/, name)
+    assert.match(out, new RegExp(`${second}\\.md`), name)
+  }
+})
+
+test('slug "c#-tips" stops the build and names the file', async () => {
+  // Astro writes dist/blog/c%23-tips/, then dies on a stat of dist/blog/c. Had it built, every link
+  // would say /blog/c#-tips, which a browser reads as the page /blog/c with an anchor.
+  const { code, out } = await builds.hashSlug
+  assert.notEqual(code, 0, "build passed")
+  assert.match(out, /zz-csharp/, "the error names no file (Astro's own: ENOENT ... dist/blog/c)")
 })
 
 test(
