@@ -15,11 +15,24 @@ const entries = await getCollection(collection)
 // Astro takes a frontmatter slug as given: slug "" gets no page (only a warning) and
 // "../x" writes the page outside dist/, while the sitemap and RSS still list both.
 // A draft gets no page at all, and one trailing slash builds the same page, so neither is an error.
-const badSlug = entries
-  .filter(x => !x.data.draft)
-  .find(x => x.slug.replace(/\/$/, "").split("/").some(part => part === "" || part === "." || part === ".."))
+// A "#" or "?" ends the path in every link to the page; Astro itself then dies naming no file.
+const published = entries.filter(x => !x.data.draft)
+const badSlug = published
+  .find(x => x.slug.replace(/\/$/, "").split("/").some(part => part === "" || part === "." || part === ".." || /[#?]/.test(part)))
 if (badSlug) {
-  throw new Error(`${collection}/${badSlug.id}: slug "${badSlug.slug}" has an empty, "." or ".." part. Use one like "my-post".`)
+  throw new Error(`${collection}/${badSlug.id}: slug "${badSlug.slug}" has an empty, "." or ".." part, or a "#" or "?". Use one like "my-post".`)
+}
+
+// Astro stops on two equal slugs, but "x/" and "x" build the same page, and on a Mac (its disk ignores
+// case) so do "X" and "x". The second write wins, and rss.xml still lists both.
+const pageOwner = new Map<string, string>()
+for (const x of published) {
+  const page = x.slug.replace(/\/$/, "").toLowerCase()
+  const owner = pageOwner.get(page)
+  if (owner) {
+    throw new Error(`${collection}/${owner} and ${collection}/${x.id} both build /${collection}/${page}/ (case and a trailing slash don't count). Give one another slug.`)
+  }
+  pageOwner.set(page, x.id)
 }
 
 // Get the next and prev entries (modulo to wrap index)

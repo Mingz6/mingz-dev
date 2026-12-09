@@ -5,8 +5,15 @@ import { defineCollection, z } from "astro:content"
 // visitor's moves the day (formatDate reads it in UTC). A day that doesn't
 // exist ("Feb 30 2026") is an error instead of a silent Mar 2.
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+const DAY_MS = 86_400_000
 const day = z.union([z.string(), z.date()]).transform((value, ctx) => {
-  if (value instanceof Date) return value // unquoted YAML 2026-03-31: already UTC midnight
+  if (value instanceof Date) {
+    // Unquoted YAML 2026-03-31 is already UTC midnight. 2026-03-31T23:30:00-08:00 (Hugo's style) is
+    // a moment, and in UTC that moment is Apr 1, so the page would show the next day.
+    if (value.getTime() % DAY_MS === 0) return value
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: `${value.toISOString()} has a time of day. Use "Mar 31 2026" or 2026-03-31.` })
+    return z.NEVER
+  }
   const iso = value.match(/^(\d{4})-(\d{2})-(\d{2})$/)
   const short = value.match(/^([A-Z][a-z]{2}) (\d{1,2}),? (\d{4})$/)
   const [y, m, d] = iso
@@ -15,7 +22,8 @@ const day = z.union([z.string(), z.date()]).transform((value, ctx) => {
       ? [+short[3], MONTHS.indexOf(short[1]), +short[2]]
       : [NaN, -1, NaN]
   const date = new Date(Date.UTC(y, m, d))
-  if (m < 0 || date.getUTCMonth() !== m || date.getUTCDate() !== d) {
+  // Date.UTC reads years 0 to 99 as 1900 to 1999, so "Jan 01 0099" would show as 1999.
+  if (m < 0 || date.getUTCFullYear() !== y || date.getUTCMonth() !== m || date.getUTCDate() !== d) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: `"${value}" is not a day. Use "Mar 31 2026" or 2026-03-31.` })
     return z.NEVER
   }
@@ -31,7 +39,7 @@ const blog = defineCollection({
     title: nonEmpty,
     summary: nonEmpty,
     date: day,
-    tags: z.array(z.string()),
+    tags: z.array(nonEmpty),
     draft: z.boolean().optional(),
   }),
 })
@@ -42,7 +50,7 @@ const projects = defineCollection({
     title: nonEmpty,
     summary: nonEmpty,
     date: day,
-    tags: z.array(z.string()),
+    tags: z.array(nonEmpty),
     draft: z.boolean().optional(),
     demoUrl: webUrl.optional(),
     repoUrl: webUrl.optional(),
