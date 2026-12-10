@@ -116,6 +116,10 @@ test("a draft is not published, and a blog holding only a draft still builds", (
   const { ok, log, dist } = buildFixture("draft", (dir) => {
     for (const f of fs.readdirSync(path.join(dir, "src/content/blog"))) fs.unlinkSync(path.join(dir, "src/content/blog", f))
     post(dir, "secret-draft.md", `${GOOD}\ndraft: true`)
+    // With every post gone, the build log's blogSlug links would point at nothing and stop the build.
+    const file = path.join(dir, "src/data/updates.json")
+    const entries = JSON.parse(fs.readFileSync(file, "utf8")).map(({ blogSlug, ...entry }) => entry)
+    fs.writeFileSync(file, JSON.stringify(entries, null, 2))
   })
   assert.ok(ok, log)
   assert.ok(!served(dist, "/blog/secret-draft/"), "draft page was built")
@@ -159,3 +163,36 @@ test("a build-log entry with a bad date fails the build instead of showing 'Inva
   assert.ok(!ok, "build passed with date 2026-13-01")
   assert.match(log, /2026-13-01/)
 })
+
+// Put a new newest entry at the top of the build log, so it is one of the 5 the home page shows.
+function newestEntry(dir, entry) {
+  const file = path.join(dir, "src/data/updates.json")
+  const entries = JSON.parse(fs.readFileSync(file, "utf8"))
+  entries.unshift({ date: "2099-01-01", text: "Newest entry", tags: ["x"], ...entry })
+  fs.writeFileSync(file, JSON.stringify(entries, null, 2))
+}
+
+test("a build-log entry with a blogSlug links to its post after the text", () => {
+  const { ok, log, dist } = buildFixture("updates-blog-link", (dir) => newestEntry(dir, { blogSlug: "why-astro" }))
+  assert.ok(ok, log)
+  const html = fs.readFileSync(path.join(dist, "index.html"), "utf8")
+  const start = html.search(/<section\b[^>]*\bid="log"/)
+  const section = html.slice(start, html.indexOf("</section>", start))
+  assert.match(section, /Newest entry\s*<a href="\/blog\/why-astro"[^>]*>\s*&rarr; full writeup\s*<\/a>/)
+  assert.equal(section.match(/full writeup/g)?.length, 1, "only the entry with a blogSlug gets a link")
+  assert.ok(served(dist, "/blog/why-astro"), "the linked post has no page")
+})
+
+for (const [name, slug, change] of [
+  ["updates-blog-typo", "no-such-post", () => {}],
+  ["updates-blog-draft", "secret-draft", (dir) => post(dir, "secret-draft.md", `${GOOD}\ndraft: true`)],
+]) {
+  test(`a build-log blogSlug with no published post fails the build (${name})`, () => {
+    const { ok, log } = buildFixture(name, (dir) => {
+      change(dir)
+      newestEntry(dir, { blogSlug: slug })
+    })
+    assert.ok(!ok, `build passed with blogSlug "${slug}"`)
+    assert.match(log, new RegExp(`blogSlug "${slug}"`))
+  })
+}
