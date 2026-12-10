@@ -57,7 +57,7 @@ export const SOCIALS: Socials = [
     NAME: "LinkedIn",
     ICON: "linkedin",
     TEXT: "mingzhu",
-    HREF: "https://www.linkedin.com/in/mingzhu-23374863/",
+    HREF: "https://www.linkedin.com/in/ming-zhu-23374863/",
   },
 ]
 
