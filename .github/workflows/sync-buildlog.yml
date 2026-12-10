@@ -32,7 +32,9 @@ jobs:
               text = entry.get('text', '')
               tags = entry.get('tags', [])
               tag_str = ' '.join(f'`{t}`' for t in tags)
-              lines.append(f'- **{date}** — {text} {tag_str}')
+              slug = entry.get('blogSlug')
+              link = f' [→ full writeup](https://mingz.dev/blog/{slug})' if slug else ''
+              lines.append(f'- **{date}** — {text}{link} {tag_str}')
 
           output = '\n'.join(lines)
           # Write to file for next step (avoids multiline env var issues)
