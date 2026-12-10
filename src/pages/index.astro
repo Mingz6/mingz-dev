@@ -26,6 +26,16 @@ for (const update of updates) {
   }
 }
 
+// A blogSlug turns into a "full writeup" link, so a typo or a draft post would ship a dead link.
+// A draft gets no page, and one trailing slash builds the same page as none.
+const trim = (slug: string) => slug.replace(/\/$/, "")
+const blogSlugs = new Set((await getCollection("blog")).filter(post => !post.data.draft).map(post => trim(post.slug)))
+for (const update of updates) {
+  if (update.blogSlug !== undefined && !blogSlugs.has(trim(update.blogSlug))) {
+    throw new Error(`src/data/updates.json: blogSlug "${update.blogSlug}" on ${update.date} has no published post in src/content/blog ("${update.text}")`)
+  }
+}
+
 const sortedUpdates = updates
   .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
 const recentUpdates = sortedUpdates.slice(0, 5)
