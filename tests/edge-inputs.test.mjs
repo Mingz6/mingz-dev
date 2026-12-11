@@ -85,6 +85,23 @@ after(() => {
   }
 })
 
+test("every copy builds with a Vite cache of its own", async () => {
+  // Vite keys its dependency cache on the root folder, so copies that share one cache folder each
+  // rebuild it. Builds started at once then collide there: one in a few runs died with
+  // "ENOTEMPTY: directory not empty, rmdir .../node_modules/.vite/deps" and failed a test by chance.
+  for (const [name, build] of Object.entries(builds)) {
+    const { code, dir } = await build
+    const cache = path.join(dir, "node_modules/.vite")
+    if (!fs.existsSync(cache)) {
+      // Only a build that stopped before Vite started may have none.
+      assert.notEqual(code, 0, `${name}: the build passed and left no Vite cache in its copy, so it used one outside`)
+      continue
+    }
+    const real = fs.realpathSync(cache)
+    assert.ok(real.startsWith(fs.realpathSync(dir) + path.sep), `${name}: its Vite cache is ${real}, shared with every other copy`)
+  }
+})
+
 test("a quoted Windows path in a title stops the build instead of breaking rss.xml", async () => {
   const { code, out, dir } = await builds.windowsPath
   if (code === 0) {
