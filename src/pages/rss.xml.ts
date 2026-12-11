@@ -2,6 +2,8 @@ import rss from "@astrojs/rss"
 import { getCollection } from "astro:content"
 import { SITE } from "@consts"
 
+const NOON_UTC_MS = 12 * 60 * 60 * 1000
+
 type Context = {
   site: string
 }
@@ -21,7 +23,9 @@ export async function GET(context: Context) {
     items: items.map((item) => ({
       title: item.data.title,
       description: item.data.summary,
-      pubDate: item.data.date,
+      // The frontmatter day is pinned to 00:00 UTC, which a reader in Vancouver sees as 4 PM the
+      // day before. Noon UTC is the same calendar day from UTC-11 to UTC+11.
+      pubDate: new Date(item.data.date.getTime() + NOON_UTC_MS),
       link: `/${item.collection}/${item.slug}/`,
     })),
   })
