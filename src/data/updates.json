@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-11-30",
+    "text": "Published Feinwerk Auto: a fictional car shop site in four languages, built in 12 CI-gated runs, Lighthouse 100 on a throttled phone",
+    "tags": [
+      "astro",
+      "ai",
+      "web"
+    ]
+  },
+  {
     "date": "2026-07-08",
     "text": "Completed GitHub Certified: Agentic AI Developer (GH-600, Beta) training and set up a working agent on GitHub",
     "tags": [
@@ -49,7 +58,7 @@
   },
   {
     "date": "2026-06-12",
-    "text": "Ship-log skill + GitHub profile auto-sync — say \"what did I ship this week\" and Copilot drafts your build log entries, commits them, and updates the profile README automatically.",
+    "text": "GitHub profile auto-sync: a GitHub Action copies the newest build log entries from mingz.dev to my profile README.",
     "tags": [
       "ai",
       "astro"
@@ -138,7 +147,7 @@
   },
   {
     "date": "2026-03-15",
-    "text": "Set up GPON ONT bypass at Selma property — WAS-110 XGS-PON stick replacing the Telus ONT. 10G symmetric on UniFi.",
+    "text": "Set up GPON ONT bypass — WAS-110 XGS-PON stick replacing the Telus ONT. 10G symmetric on UniFi.",
     "tags": [
       "networking",
       "ubiquiti"

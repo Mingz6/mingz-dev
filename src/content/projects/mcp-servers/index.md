@@ -1,6 +1,6 @@
 ---
 title: "MCP Servers"
-summary: "15 MCP servers that give GitHub Copilot and Claude Code my real inboxes and tools: Teams, Outlook, iMessage, WhatsApp, WeChat, Telegram, Discord, LinkedIn and more, all local over stdio."
+summary: "15 MCP servers I built so MCP clients such as GitHub Copilot can reach my real inboxes and tools: Teams, Outlook, iMessage, WhatsApp, WeChat, Telegram, Discord, LinkedIn and more, all local over stdio."
 date: "Apr 30 2026"
 draft: false
 tags:
@@ -14,7 +14,7 @@ repoUrl: https://github.com/Mingz6/mcp-servers
 
 ![npm run demo: brain-mcp answers a search and a backlinks query over stdio, on a made-up wiki](/images/projects/mcp-servers-demo.gif)
 
-I run most of my day through agent chats in VS Code and Claude Code: a morning scan of every channel, replies drafted in my voice, review asks for my PRs, a board of open loops. An agent can only work with what it can read, so I gave it a way into each place my messages live. That's this repo: 15 MCP (Model Context Protocol) servers, a shared Microsoft login library, and a demo you can run without any account.
+I use an AI assistant in VS Code for the routine parts of my day: a morning scan of every channel, reply drafts I read before anything goes out, review asks for my PRs, a board of open loops. An assistant can only work with what it can read, so I gave it a way into each place my messages live. That's this repo: 15 MCP (Model Context Protocol) servers, a shared Microsoft login library, and a demo you can run without any account.
 
 ## What's in it
 

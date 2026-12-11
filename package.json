@@ -6,9 +6,10 @@
     "dev": "astro dev",
     "dev:network": "astro dev --host",
     "start": "astro dev",
-    "build": "astro check && astro build",
+    "build": "astro sync && astro check && astro build",
     "preview": "astro preview",
     "preview:network": "astro preview --host",
+    "test": "npm run build && node --test tests/*.test.mjs",
     "astro": "astro"
   },
   "dependencies": {

@@ -241,7 +241,7 @@ export default function ChatWidget() {
               <span class="font-semibold text-black dark:text-white">
                 Neuro-Ming
               </span>
-              <span class="text-xs opacity-50">AI twin</span>
+              <span class="text-xs opacity-50">AI chatbot</span>
             </div>
             <div class="flex items-center gap-1">
               <button
@@ -300,7 +300,7 @@ export default function ChatWidget() {
               <div class="flex h-full flex-col items-center justify-center gap-2 text-center opacity-50">
                 <span class="text-3xl">🐈‍⬛</span>
                 <p class="text-sm">
-                  hey, I'm Neuro-Ming — Ming's AI twin.
+                  hey, I'm Neuro-Ming, a chatbot Ming built.
                   <br />
                   code, tech, smart home, whatever. meow.
                 </p>

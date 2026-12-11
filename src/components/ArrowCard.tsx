@@ -1,8 +1,8 @@
 import { formatDate, truncateText } from "@lib/utils"
-import type { CollectionEntry } from "astro:content"
+import type { Card } from "@types"
 
 type Props = {
-  entry: CollectionEntry<"blog"> | CollectionEntry<"projects">
+  entry: Card
   pill?: boolean
 }
 

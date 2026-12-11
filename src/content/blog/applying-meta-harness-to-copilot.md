@@ -12,7 +12,7 @@ draft: false
 
 I run a heavily customized GitHub Copilot setup — 20+ instruction files, 30+ skills, 15+ specialized agents. It's powerful, but changes to this configuration were vibes-based. "This instruction seems helpful" isn't evidence. Sessions still failed for reasons nobody traced back to the root cause.
 
-Then I read [Meta-Harness (Lee et al. 2026)](https://arxiv.org/abs/2603.28052) from Stanford. Their key insight: give the optimizer access to **full execution traces** (10M tokens per iteration step) so it can trace failures to the exact harness code that caused them. They used this to automatically discover better agent scaffolding on ToolBench, achieving 76.4% pass rate with Claude Opus 4.6.
+Then I read [Meta-Harness (Lee et al. 2026)](https://arxiv.org/abs/2603.28052) from Stanford. Their key insight: give the optimizer access to **full execution traces** (10M tokens per iteration step) so it can trace failures to the exact harness code that caused them. They used this to automatically discover better agent scaffolding on ToolBench, achieving a 76.4% pass rate.
 
 I don't need to optimize benchmark scores. But the same principle applies perfectly to my daily workflow — if I can see the full conversation trace of a failed session, I can diagnose exactly which instruction was missing, wrong, or poorly routed.
 
@@ -41,6 +41,6 @@ The constraint that changed everything: you can't propose a change without point
 
 ## Current status
 
-Scoring works — 41 scorecards generated so far. The diagnosis pipeline is being implemented now. Once it's running, the full closed loop will be autonomous: use the system normally, let it measure itself, let it fix itself.
+Scoring works — 41 scorecards generated so far. The diagnosis pipeline is being implemented now. Once it's running, the loop closes: I use the system normally, and it measures itself and proposes its own fixes.
 
-The Meta-Harness paper optimizes benchmark agents. I'm using the same principle to optimize the agent I actually use 8 hours a day.
+The Meta-Harness paper optimizes benchmark agents. I'm using the same principle to tune the setup I work in every day.

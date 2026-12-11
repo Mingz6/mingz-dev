@@ -1,6 +1,6 @@
 ---
-title: "8 patterns I stole from reverse-engineering Claude Code's agent harness"
-summary: "A clean-room rewrite of Claude Code's internals revealed eight design patterns worth keeping for any AI coding agent — tool registries, permission triads, multi-turn loops, and context compaction that actually works."
+title: "8 patterns I stole from a clean-room rewrite of an AI coding agent's harness"
+summary: "I read a clean-room rewrite of a commercial AI coding agent's internals and found eight design patterns worth keeping for any agent: tool registries, permission triads, multi-turn loops, and context compaction that actually works."
 date: "Mar 31 2026"
 tags:
 - AI
@@ -11,7 +11,7 @@ tags:
 draft: false
 ---
 
-I spent an evening reading [claw-code](https://github.com/instructkr/claw-code) — a clean-room Python + Rust reimplementation that maps Claude Code's internal architecture without copying the proprietary logic. Most of what's interesting isn't the AI part. It's the *harness* — the boring infrastructure that makes a multi-turn agent feel reliable.
+I spent an evening reading [claw-code](https://github.com/instructkr/claw-code), a clean-room Python + Rust reimplementation that maps a commercial AI coding agent's internal architecture without copying the proprietary logic. Most of what's interesting isn't the AI part. It's the *harness* — the boring infrastructure that makes a multi-turn agent feel reliable.
 
 Eight patterns kept showing up. They're worth knowing whether you're building your own agent, integrating one, or just trying to understand why some agents feel solid and others feel flaky.
 
@@ -97,7 +97,7 @@ The system prompt is assembled from sections via a builder:
 
 Prompt-caching services cache everything before the boundary marker. Everything after it is per-request and uncacheable. If you don't draw the line explicitly, your caching either breaks or becomes useless.
 
-Instruction files are discovered by walking up the directory tree from `cwd` to root, collecting and merging `CLAUDE.md` (and `.local` overrides) at each level. This is the same pattern as `.gitignore` or `.eslintrc`, but the *merge* across levels is the part most config systems get wrong.
+Instruction files are discovered by walking up the directory tree from `cwd` to root, collecting and merging the project instruction file (and `.local` overrides) at each level. This is the same pattern as `.gitignore` or `.eslintrc`, but the *merge* across levels is the part most config systems get wrong.
 
 ## 7. Track cache tokens separately
 

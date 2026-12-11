@@ -6,6 +6,7 @@ import { SITE, SOCIALS } from "@consts"
 import TwinklingStars from "@components/TwinklingStars.astro"
 import MeteorShower from "@components/MeteorShower.astro"
 import updates from "@data/updates.json"
+import BuildLogEntry from "@components/BuildLogEntry.astro"
 
 const posts = (await getCollection("blog"))
   .filter(post => !post.data.draft)
@@ -17,9 +18,17 @@ const projects = (await getCollection("projects"))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0,3)
 
-const recentUpdates = updates
+// A bad date rendered as "Invalid Date" on the home page, and "2026-02-30" as Mar 2.
+for (const update of updates) {
+  const day = new Date(`${update.date}T00:00:00Z`)
+  if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== update.date) {
+    throw new Error(`src/data/updates.json: "${update.date}" is not a real YYYY-MM-DD date ("${update.text}")`)
+  }
+}
+
+const sortedUpdates = updates
   .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-  .slice(0, 5)
+const recentUpdates = sortedUpdates.slice(0, 5)
 ---
 
 <PageLayout title="Home" description={SITE.DESCRIPTION}>
@@ -141,30 +150,14 @@ const recentUpdates = updates
         </div>
       </section>
 
-      <!-- Build Log Section -->
-      <section class="animate">
+      <!-- Build Log Section (the GitHub profile README links here as mingz.dev/#log) -->
+      <section id="log" class="animate scroll-mt-20">
         <div class="space-y-4">
           <p class="font-semibold text-black dark:text-white">
             Build log
           </p>
           <div class="space-y-3">
-            {recentUpdates.map(update => (
-              <div class="flex gap-4 items-start">
-                <div class="shrink-0 text-xs opacity-50 pt-1 w-20 tabular-nums">
-                  {new Date(update.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                </div>
-                <div class="flex-1">
-                  <p class="text-sm">{update.text}</p>
-                  <div class="flex gap-1 mt-1">
-                    {update.tags.map((tag: string) => (
-                      <span class="text-xs px-2 py-0.5 rounded-full bg-accent-1/10 dark:bg-accent-2/20 text-accent-1 dark:text-accent-2">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ))}
+            {recentUpdates.map(update => <BuildLogEntry {...update} />)}
           </div>
         </div>
       </section>

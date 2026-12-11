@@ -10,19 +10,33 @@ const { entry } = Astro.props
 const { collection } = entry
 const { Content } = await entry.render()
 
+const entries = await getCollection(collection)
+
+// Astro takes a frontmatter slug as given: slug "" gets no page (only a warning) and
+// "../x" writes the page outside dist/, while the sitemap and RSS still list both.
+// A draft gets no page at all, and one trailing slash builds the same page, so neither is an error.
+const badSlug = entries
+  .filter(x => !x.data.draft)
+  .find(x => x.slug.replace(/\/$/, "").split("/").some(part => part === "" || part === "." || part === ".."))
+if (badSlug) {
+  throw new Error(`${collection}/${badSlug.id}: slug "${badSlug.slug}" has an empty, "." or ".." part. Use one like "my-post".`)
+}
+
 // Get the next and prev entries (modulo to wrap index)
-const items = (await getCollection(collection))
+const items = entries
   .filter(post => !post.data.draft)
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
 const index = items.findIndex(x => x.slug === entry.slug)
 const prev = items[(index - 1 + items.length) % items.length]
 const next = items[(index + 1) % items.length]
+const hasNeighbours = items.length > 1
 ---
 
 <div>
   <article>
     <Content/>
   </article>
+  {hasNeighbours && (
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
     <a href={`/${prev.collection}/${prev.slug}`} class="group p-4 gap-3 flex items-center border rounded-lg hover:bg-black/5 hover:dark:bg-white/10 border-black/15 dark:border-white/20 blend">
       <div class="order-2 w-full h-full group-hover:text-black group-hover:dark:text-white blend">
@@ -55,4 +69,5 @@ const next = items[(index + 1) % items.length]
       </svg>
     </a>
   </div>
+  )}
 </div>

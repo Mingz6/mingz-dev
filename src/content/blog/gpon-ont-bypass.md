@@ -120,7 +120,7 @@ Unplug the SC/APC fiber from the ISP ONT → plug it into the WAS-110 stick. Che
 
 ## Resources
 
-- [pon.wiki](https://pon.wiki/guides/) — community guides for every ISP
+- [pon.wiki](https://pon.wiki/#guides) — community guides for every ISP
 - [8311 Discord](https://discord.gg/8311) — active community, great for troubleshooting
 - [8311 firmware releases](https://github.com/djGrrr/8311-was-110-firmware-builder/releases/latest)
 - [YouTube walkthrough](https://www.youtube.com/watch?v=BluDAuSU1T4) — visual setup guide
