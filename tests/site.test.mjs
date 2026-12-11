@@ -5,6 +5,7 @@ import { after, test } from "node:test"
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import fs from "node:fs"
+import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -87,8 +88,8 @@ test("every internal link and image in the built pages resolves", () => {
   assert.deepEqual(broken, [])
 })
 
-test("relative files named in content match the file name's case (macOS builds forgive it, Linux CI does not)", () => {
-  const content = path.join(root, "src/content")
+// Relative files named in the .md/.mdx under `content` whose name differs in case from the file on disk.
+function caseMismatches(content) {
   const wrong = []
   for (const rel of fs.readdirSync(content, { recursive: true }).filter((f) => /\.mdx?$/.test(f))) {
     const file = path.join(content, rel)
@@ -97,7 +98,33 @@ test("relative files named in content match the file name's case (macOS builds f
       if (!fs.readdirSync(path.dirname(target)).includes(path.basename(target))) wrong.push(`${rel} -> ${m[1]}`)
     }
   }
-  assert.deepEqual(wrong, [])
+  return wrong
+}
+
+test("relative files named in content match the file name's case (macOS builds forgive it, Linux CI does not)", () => {
+  assert.deepEqual(caseMismatches(path.join(root, "src/content")), [])
+})
+
+test("the case check also reads <./a b.png> and a file named without ./", () => {
+  // Both build on a Mac with the wrong case and fail on Linux (R383, 2026-12-10): Vite reads
+  // ![b](Certificate.png) as a relative import, and CommonMark allows spaces inside <...>.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mingz-dev-case-"))
+  try {
+    for (const f of ["my photo.png", "certificate.png"]) fs.writeFileSync(path.join(dir, f), "")
+    fs.writeFileSync(path.join(dir, "index.md"), [
+      "![a](<./My Photo.png>)", "![b](Certificate.png)",
+      "![c](./certificate.png)", "![d](<./my photo.png>)", '![e](certificate.png "title")',
+      "[f](https://x.dev/A.png) [g](/images/A.png) [h](#Top) [i](mailto:a@b.c)",
+    ].join("\n\n"))
+    assert.deepEqual(caseMismatches(dir), ["index.md -> ./My Photo.png", "index.md -> Certificate.png"])
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("served() says no to a link with a stray %, instead of throwing", () => {
+  // href="/blog/100%/" in a post's raw HTML threw "URIError: URI malformed" and named no page.
+  assert.equal(served(root, "/blog/100%/"), false)
 })
 
 test("dates show the frontmatter day to a reader west of UTC", () => {

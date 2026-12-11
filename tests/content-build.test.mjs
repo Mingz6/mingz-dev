@@ -106,6 +106,15 @@ describe("built site", () => {
     assert.equal(new Set(links).size, links.length, "two RSS items share one link (readers drop one)")
   })
 
+  test("a link with a stray % is reported with its page, not thrown", () => {
+    // Raw HTML in a post keeps href="/blog/100%/" as written; decodeURIComponent threw
+    // "URIError: URI malformed" and the check named no page.
+    const dist = mkdtempSync(join(tmpdir(), "mingz-dev-pct-"))
+    temps.push(dist)
+    writeFileSync(join(dist, "index.html"), '<a href="/blog/100%/">pct</a>')
+    assert.deepEqual(brokenLinks(dist), ["/ -> /blog/100%/"])
+  })
+
   test("no internal link or image points at a missing file", () => {
     // The 404 page's canonical tag names /404/; the page itself is /404.html. Harmless.
     const known = new Set(["/404.html -> https://mingz.dev/404/"])
@@ -144,6 +153,16 @@ describe("frontmatter the build must reject", { concurrency: true }, () => {
   }, () => {
     const dir = fixture("feb30-yaml", { "src/content/blog/zz-test.md": post(`title: "T"\n${OK}\ndate: 2026-02-30`) })
     assert.notEqual(build(dir).code, 0)
+  })
+
+  test("a misspelled key (Draft: true) instead of publishing the draft", () => {
+    // Zod drops keys it doesn't know, so "Draft: true" left draft unset and the post went live,
+    // in rss.xml and the sitemap too. A misspelled demoUrl ("demoURL") vanished the same way.
+    const dir = fixture("typo-key", { "src/content/blog/zz-test.md": post(`title: "T"\n${OK}\ndate: "Dec 10 2026"\nDraft: true`) })
+    const r = build(dir)
+    assert.notEqual(r.code, 0, "built and published a post marked Draft: true")
+    assert.match(r.out, /zz-test\.md/)
+    assert.match(r.out, /Draft/, "the message names the key")
   })
 
   test("npm run build says why when the YAML is broken", () => {
