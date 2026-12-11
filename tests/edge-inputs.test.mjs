@@ -21,14 +21,17 @@ function copySite(name) {
   for (const name of fs.readdirSync(ROOT)) {
     if (!SKIP.has(name)) fs.cpSync(path.join(ROOT, name), path.join(dir, name), { recursive: true })
   }
-  // Astro resolves its own files through this link; a copy outside the repo breaks that.
-  fs.symlinkSync(path.relative(dir, path.join(ROOT, "node_modules")), path.join(dir, "node_modules"))
+  // The copy gets no node_modules: it sits inside the repo, so the build finds the repo's packages
+  // from there, and Vite and Astro keep their caches in the copy (<copy>/node_modules/.vite, .astro).
+  // A link to the repo's node_modules made every copy write the repo's one Vite cache.
   return dir
 }
 
+const ASTRO = path.join(ROOT, "node_modules/astro/astro.js")
+
 function astroBuild(dir) {
   return new Promise((resolve) => {
-    const child = spawn(process.execPath, ["node_modules/astro/astro.js", "build"], {
+    const child = spawn(process.execPath, [ASTRO, "build"], {
       cwd: dir,
       env: { ...process.env, TZ: "UTC", ASTRO_TELEMETRY_DISABLED: "1" },
     })
