@@ -21,7 +21,12 @@ const walk = (d) =>
 
 // Does a site path ("/blog/x/", "/images/a.png", "https://mingz.dev/rss.xml") exist in dist?
 function inDist(dist, url) {
-  let p = decodeURIComponent(url.split("#")[0].split("?")[0])
+  let p
+  try {
+    p = decodeURIComponent(url.split("#")[0].split("?")[0])
+  } catch {
+    return false // a stray % ("/blog/100%/"): no server can map it to a file
+  }
   if (p.startsWith(SITE)) p = p.slice(SITE.length) || "/"
   const f = join(dist, p)
   return (existsSync(f) && statSync(f).isFile()) || existsSync(join(f, "index.html"))

@@ -46,7 +46,12 @@ const GOOD = 'title: "Try"\nsummary: "s"\ndate: "Dec 06 2026"\ntags: ["test"]'
 
 // A site path ("/blog/x/", "/_astro/a.webp") is served by a file in dist.
 function served(dist, urlPath) {
-  const p = path.join(dist, decodeURIComponent(urlPath.split(/[?#]/)[0]))
+  let p
+  try {
+    p = path.join(dist, decodeURIComponent(urlPath.split(/[?#]/)[0]))
+  } catch {
+    return false // a stray % ("/blog/100%/"): no server can map it to a file
+  }
   return (fs.existsSync(p) && fs.statSync(p).isFile()) || fs.existsSync(path.join(p, "index.html"))
 }
 
@@ -93,9 +98,21 @@ function caseMismatches(content) {
   const wrong = []
   for (const rel of fs.readdirSync(content, { recursive: true }).filter((f) => /\.mdx?$/.test(f))) {
     const file = path.join(content, rel)
-    for (const m of fs.readFileSync(file, "utf8").matchAll(/(?:\]\(|src=["'])(\.\.?\/[^)"'\s#?]+)/g)) {
-      const target = path.resolve(path.dirname(file), decodeURIComponent(m[1]))
-      if (!fs.readdirSync(path.dirname(target)).includes(path.basename(target))) wrong.push(`${rel} -> ${m[1]}`)
+    // Code blocks and `code` spans hold no file paths: handlers[0](event) is a call.
+    const text = fs.readFileSync(file, "utf8").replace(/^ {0,3}(`{3,}|~{3,})[\s\S]*?^ {0,3}\1/gm, "").replace(/`[^`\n]+`/g, "")
+    // ](./a.png), ](a.png), ](<./a b.png>) and src="./a.png"; a URL, a site path or an anchor is not a file here.
+    for (const m of text.matchAll(/\]\(\s*(?:<([^>]+)>|([^)\s]+))|src=["']([^"']+)["']/g)) {
+      const ref = m[1] ?? m[2] ?? m[3]
+      if (/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(ref)) continue
+      const name = ref.split(/[?#]/)[0]
+      let target
+      try {
+        target = path.resolve(path.dirname(file), decodeURIComponent(name))
+      } catch {
+        target = path.resolve(path.dirname(file), name)
+      }
+      const dir = path.dirname(target)
+      if (!fs.existsSync(dir) || !fs.readdirSync(dir).includes(path.basename(target))) wrong.push(`${rel} -> ${ref}`)
     }
   }
   return wrong
@@ -115,6 +132,7 @@ test("the case check also reads <./a b.png> and a file named without ./", () => 
       "![a](<./My Photo.png>)", "![b](Certificate.png)",
       "![c](./certificate.png)", "![d](<./my photo.png>)", '![e](certificate.png "title")',
       "[f](https://x.dev/A.png) [g](/images/A.png) [h](#Top) [i](mailto:a@b.c)",
+      "Code is not a file: `fns[0](arg)`", "```js\nhandlers[0](event)\n![j](Nope.png)\n```",
     ].join("\n\n"))
     assert.deepEqual(caseMismatches(dir), ["index.md -> ./My Photo.png", "index.md -> Certificate.png"])
   } finally {

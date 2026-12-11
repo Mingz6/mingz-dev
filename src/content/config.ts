@@ -25,6 +25,8 @@ const day = z.union([z.string(), z.date()]).transform((value, ctx) => {
 const nonEmpty = z.string().trim().min(1)
 const webUrl = z.string().url().regex(/^https?:\/\//, "must start with http:// or https://")
 
+// .strict(): zod drops a key it doesn't know, so "Draft: true" published the draft and
+// "demoURL:" lost the demo link without a word. A key outside the schema is an error instead.
 const blog = defineCollection({
   type: "content",
   schema: z.object({
@@ -33,7 +35,7 @@ const blog = defineCollection({
     date: day,
     tags: z.array(z.string()),
     draft: z.boolean().optional(),
-  }),
+  }).strict(),
 })
 
 const projects = defineCollection({
@@ -46,7 +48,7 @@ const projects = defineCollection({
     draft: z.boolean().optional(),
     demoUrl: webUrl.optional(),
     repoUrl: webUrl.optional(),
-  }),
+  }).strict(),
 })
 
 // In a double-quoted YAML string a backslash starts an escape, so "C:\build" parses to
