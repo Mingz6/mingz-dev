@@ -111,6 +111,17 @@ describe("built site", () => {
     assert.equal(new Set(links).size, links.length, "two RSS items share one link (readers drop one)")
   })
 
+  test("rss.xml dates fall on the post's day for a reader in Vancouver and in Shanghai", () => {
+    // pubDate was the frontmatter day at 00:00 GMT, which a feed reader in Vancouver shows as
+    // 4 PM the day before (R383, 2026-12-10).
+    const rss = readFileSync(join(dist, "rss.xml"), "utf8")
+    const dates = [...rss.matchAll(/<pubDate>([^<]+)<\/pubDate>/g)].map((m) => new Date(m[1]))
+    assert.ok(dates.length > 0, "rss.xml has no pubDate")
+    const day = (d, timeZone) => d.toLocaleDateString("en-CA", { timeZone })
+    const off = dates.filter((d) => ["America/Vancouver", "Asia/Shanghai"].some((tz) => day(d, tz) !== day(d, "UTC")))
+    assert.deepEqual(off.map((d) => d.toUTCString()), [])
+  })
+
   test("a link with a stray % is reported with its page, not thrown", () => {
     // Raw HTML in a post keeps href="/blog/100%/" as written; decodeURIComponent threw
     // "URIError: URI malformed" and the check named no page.
