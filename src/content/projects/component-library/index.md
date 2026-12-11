@@ -10,8 +10,6 @@ tags:
 - Nx
 ---
 
-<!-- TODO: Migrate from mingz-projects repo into mingz-dev. Add repoUrl back once public. Delete old repo after. Due: June 7, 2026 -->
-
 An internal design system built to keep UI consistent across multiple apps in an Nx monorepo. Components are developed in isolation with Storybook, versioned, and consumed by a demo app.
 
 ## Why

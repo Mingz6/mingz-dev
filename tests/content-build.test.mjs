@@ -111,6 +111,15 @@ describe("built site", () => {
     const known = new Set(["/404.html -> https://mingz.dev/404/"])
     assert.deepEqual(brokenLinks(dist).filter((b) => !known.has(b)), [])
   })
+
+  test("no built page carries a <!-- TODO --> note from the source", () => {
+    // A Markdown HTML comment goes into the page as is: anyone can read it in the page source.
+    const notes = walk(dist)
+      .filter((f) => /\.(html|xml)$/.test(f))
+      .filter((f) => /<!--\s*TODO/i.test(readFileSync(f, "utf8")))
+      .map((f) => relative(dist, f))
+    assert.deepEqual(notes, [])
+  })
 })
 
 // ---------- bad frontmatter must stop the build, and say where ----------

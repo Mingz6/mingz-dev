@@ -149,7 +149,8 @@ test("an only entry doesn't link to itself as prev and next", async () => {
 
 test(
   "a cached image cut short by a killed build is not shipped again",
-  { todo: "Astro copies a cached image without checking it (node_modules/astro/dist/assets/build/generate.js:91). The deploy builds on a fresh runner, so only local builds ship it." },
+  // Astro copies a cached image into dist/ without checking it (astro/dist/assets/build/generate.js);
+  // src/integrations/image-cache-guard.mjs deletes any cache file no finished build left.
   async () => {
     const dir = copySite("cut-cache")
     const config = path.join(dir, "astro.config.mjs")
@@ -158,9 +159,11 @@ test(
     const cache = path.join(dir, ".cache/assets")
     const file = fs.readdirSync(cache).find((f) => f.startsWith("phones."))
     const full = fs.statSync(path.join(cache, file)).size
+    const good = fs.readFileSync(path.join(dir, "dist/_astro", file))
     fs.truncateSync(path.join(cache, file), Math.floor(full / 3)) // what a kill during the write leaves
     assert.equal((await astroBuild(dir)).code, 0)
     assert.equal(bytes(dir, `_astro/${file}`), full)
+    assert.ok(fs.readFileSync(path.join(dir, "dist/_astro", file)).equals(good), "the shipped image differs from a clean build's")
   },
 )
 

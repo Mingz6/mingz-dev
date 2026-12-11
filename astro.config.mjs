@@ -4,6 +4,7 @@ import solidJs from "@astrojs/solid-js"
 import tailwind from "@astrojs/tailwind"
 import { defineConfig } from "astro/config"
 import rehypeExternalLinks from "rehype-external-links"
+import imageCacheGuard from "./src/integrations/image-cache-guard.mjs"
 
 // https://astro.build/config
 export default defineConfig({
@@ -14,6 +15,7 @@ export default defineConfig({
     sitemap({ filter: page => !new URL(page).pathname.startsWith("/resume/") }),
     solidJs(),
     tailwind({ applyBaseStyles: false }),
+    imageCacheGuard(),
   ],
   markdown: {
     rehypePlugins: [
