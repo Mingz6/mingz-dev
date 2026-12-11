@@ -19,6 +19,7 @@ src/
 │   └── projects/      # Project showcase entries (some with .mdx demos)
 ├── components/        # .astro for SSG, .tsx (Solid) for interactive
 ├── data/              # Static data (build log, etc.)
+├── integrations/      # Astro build hooks (image cache check)
 ├── layouts/           # Page layouts
 ├── lib/               # Shared TS helpers (formatDate, cn, etc.)
 ├── pages/             # Routes (file-based)
